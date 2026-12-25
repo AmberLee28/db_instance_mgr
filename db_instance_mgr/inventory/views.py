@@ -26,7 +26,7 @@ class DepartmentViewSet(viewsets.ModelViewSet):
     ordering_fields = ["id", "name", "created_at"]
 
     def get_queryset(self):
-        return Department.objects.annotate(cluster_count=Count("clusters")).all()
+        return Department.objects.annotate(cluster_count=Count("clusters")).order_by("id")
 
     def destroy(self, request, *args, **kwargs):
         """删除部门。部门下还有集群时返回 400。"""
@@ -50,8 +50,10 @@ class ClusterViewSet(viewsets.ModelViewSet):
     ordering_fields = ["id", "name", "created_at"]
 
     def get_queryset(self):
-        return Cluster.objects.select_related("department").annotate(
-            instance_count=Count("instances")
+        return (
+            Cluster.objects.select_related("department")
+            .annotate(instance_count=Count("instances"))
+            .order_by("id")
         )
 
     def destroy(self, request, *args, **kwargs):
